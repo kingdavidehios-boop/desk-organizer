@@ -46,4 +46,46 @@ def generate_equipment_recommendations(equipment):
         elif "laptop" in item or "computer" in item:
             recommendations.append("Keep your computer in a well-ventilated area.")
 
-    return recommendations 
+        elif "headphones" in item:
+            recommendations.append("Use a headphone stand or hook to keep your desk organized.")
+        
+        elif "microphone" in item:
+            recommendations.append("Position your microphone where it is easy to reach without blocking your workspace.")
+        
+        elif "webcam" in item:
+            recommendations.append("Position your webcam near eye level for a better viewing angle.")
+        
+        elif "speakers" in item:
+            recommendations.append("Place your speakers evenly on your desk for balanced audio.")
+
+        elif "desk lamp" in item:
+            recommendations.append("Position your desk lamp to illuminate your workspace without causing screen glare.")
+        
+        elif "desk organizer" in item:
+            recommendations.append("Use your desk organizer to keep small supplies sorted and accessible.")
+
+    return (list(dict.fromkeys(recommendations)))
+
+def generate_activity_recommendations(activity):
+    recommendations = []
+
+    if activity == "gaming":
+        recommendations.append("Keep your gaming equipment organized and accessible.")
+        recommendations.append("Consider using cable management to reduce clutter.")
+
+    elif activity == "studying":
+        recommendations.append("Keep your study materials organized and within reach.")
+        recommendations.append("Maintain a clear workspace to reduce distractions.")
+
+    elif activity == "programming":
+        recommendations.append("Keep your keyboard and mouse comfortably positioned.")
+        recommendations.append("Consider using a monitor stand for better screen positioning.")
+
+    elif activity == "general":
+        recommendations.append("Keep frequently used items within easy reach.")
+        recommendations.append("Organize your desk to maintain a comfortable workspace.")
+
+    else:
+        recommendations.append("Choose an activity such as gaming, studying, programming, or general.")
+
+    return recommendations
