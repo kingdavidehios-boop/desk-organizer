@@ -18,7 +18,7 @@ Desk Organizer aims to address this problem by providing an organized, personali
 
 Type into terminal ```python -m src.main```
 
-Look at ```recommendations.py``` for what the program accepts
+Look at ```recommendations.py``` in ```src``` for what the program accepts
 
 ## Planned Features
 
