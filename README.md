@@ -14,6 +14,10 @@ Many people struggle to organize their desks efficiently. Their workspace may no
 
 Desk Organizer aims to address this problem by providing an organized, personalized approach to workspace planning.
 
+## How to run
+
+Type into terminal python -m src.main
+
 ## Planned Features
 
 - [ ] Collect user workspace preferences.
