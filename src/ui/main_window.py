@@ -1,0 +1,221 @@
+
+import tkinter as tk
+import tkinter.ttk as ttk
+
+
+def create_main_window():
+    # Create the main Tkinter window
+    root = tk.Tk()
+
+    root.title("Desk Organizer")
+    root.geometry("1000x700")
+    root.minsize(800, 600)
+
+    root.configure(bg="#F4F6FA")
+
+    # Application heading
+    header = tk.Frame(root, bg="#F4F6FA")
+    header.pack(fill="x", padx=40, pady=(30, 20))
+
+    title = tk.Label(
+        header,
+        text="Desk Organizer",
+        font=("Segoe UI", 26, "bold"),
+        bg="#F4F6FA",
+        fg="#172033"
+    )
+    title.pack(anchor="w")
+
+    subtitle = tk.Label(
+        header,
+        text="Create a more organized and productive workspace.",
+        font=("Segoe UI", 11),
+        bg="#F4F6FA",
+        fg="#667085"
+    )
+    subtitle.pack(anchor="w", pady=(5, 0))
+
+    # Main content card
+    main_card = tk.Frame(
+        root,
+        bg="white",
+        padx=25,
+        pady=25
+    )
+
+    main_card.pack(
+        fill="both",
+        expand=True,
+        padx=40,
+        pady=10
+    )
+
+    card_title = tk.Label(
+        main_card,
+        text="Workspace Setup",
+        font=("Segoe UI", 18, "bold"),
+        bg="white",
+        fg="#172033"
+    )
+    card_title.pack(anchor="w")
+
+    card_description = tk.Label(
+        main_card,
+        text="Enter your workspace details to receive personalized recommendations.",
+        font=("Segoe UI", 10),
+        bg="white",
+        fg="#667085"
+    )
+    card_description.pack(anchor="w", pady=(8, 20))
+
+    # Workspace input form
+    form_frame = tk.Frame(main_card, bg="white")
+    form_frame.pack(fill="x", pady=10)
+
+    # Desk width
+    desk_label = tk.Label(
+        form_frame,
+        text="Desk Width (inches)",
+        font=("Segoe UI", 10, "bold"),
+        bg="white",
+        fg="#344054"
+    )
+    desk_label.grid(row=0, column=0, sticky="w", pady=8)
+
+    desk_width_entry = ttk.Entry(form_frame, width=35)
+    desk_width_entry.grid(row=1, column=0, sticky="w", pady=(0, 15))
+
+    # Monitor width
+    monitor_label = tk.Label(
+        form_frame,
+        text="Monitor Width (inches)",
+        font=("Segoe UI", 10, "bold"),
+        bg="white",
+        fg="#344054"
+    )
+    monitor_label.grid(row=2, column=0, sticky="w", pady=8)
+
+    monitor_width_entry = ttk.Entry(form_frame, width=35)
+    monitor_width_entry.grid(row=3, column=0, sticky="w", pady=(0, 15))
+
+    # Primary activity
+    activity_label = tk.Label(
+        form_frame,
+        text="Primary Activity",
+        font=("Segoe UI", 10, "bold"),
+        bg="white",
+        fg="#344054"
+    )
+    activity_label.grid(row=4, column=0, sticky="w", pady=8)
+
+    activity_var = tk.StringVar(value="Select an activity")
+
+    activity_dropdown = ttk.Combobox(
+        form_frame,
+        textvariable=activity_var,
+        values=["Gaming", "Studying", "Programming", "General"],
+        state="readonly",
+        width=32
+    )
+    activity_dropdown.grid(row=5, column=0, sticky="w", pady=(0, 15))
+
+    # Equipment count
+    equipment_label = tk.Label(
+        form_frame,
+        text="Number of Equipment Items",
+        font=("Segoe UI", 10, "bold"),
+        bg="white",
+        fg="#344054"
+    )
+    equipment_label.grid(row=6, column=0, sticky="w", pady=8)
+
+    equipment_count_entry = ttk.Entry(form_frame, width=35)
+    equipment_count_entry.grid(row=7, column=0, sticky="w", pady=(0, 15))
+
+    #Feedback Message
+    status_label = tk.Label(
+        main_card,
+        text="Enter your workspace information to get started.",
+        font=("Segoe UI", 10),
+        bg="white",
+        fg="#667085"
+    )
+
+    status_label.pack(anchor="w", pady= 10)
+
+    
+# Validate workspace information
+    def submit_workspace():
+        try:
+            desk_width = float(desk_width_entry.get())
+            monitor_width = float(monitor_width_entry.get())
+            equipment_count = int(equipment_count_entry.get())
+        except ValueError:
+            status_label.config(
+            text="Please enter valid measurements and a whole equipment count.",
+            fg="#DC2626"
+        )
+            return
+        
+    if desk_width <= 0 or monitor_width <= 0:
+        status_label.config(
+            text="Measurements must be greater than zero.",
+            fg="#DC2626"
+        )
+        return
+
+        if desk_width > 200 or monitor_width > 100:
+            status_label.config(
+                text="Please enter realistic measurements.",
+                fg="#DC2626"
+        )
+            return
+
+        if monitor_width >= desk_width:
+            status_label.config(
+                text="Your monitor must be narrower than your desk.",
+                fg="#DC2626"
+        )
+            return
+
+        if equipment_count < 0:
+            status_label.config(
+                text="Equipment count cannot be negative.",
+                fg="#DC2626"
+        )
+            return
+
+        activity = activity_var.get()
+
+        if activity not in ["Gaming", "Studying", "Programming", "General"]:
+            status_label.config(
+                text="Please select your primary activity.",
+                fg="#DC2626"
+        )
+            return
+
+        status_label.config(
+            text="Workspace information accepted! Ready for recommendations.",
+            fg="#16A34A"
+        )
+
+    # Generate recommendations button
+        submit_button = tk.Button(
+            main_card,
+            text="Generate Recommendations",
+            font=("Segoe UI", 11, "bold"),
+            bg="#3157D5",
+            fg="white",
+            activebackground="#2445B5",
+            activeforeground="white",
+            relief="flat",
+            padx=20,
+            pady=12,
+            cursor="hand2",
+            command=submit_workspace
+)
+
+        submit_button.pack(anchor="w", pady=15)
+
+    #  Keep the application running
+    root.mainloop()
