@@ -154,34 +154,39 @@ def create_main_window():
             status_label.config(
             text="Please enter valid measurements and a whole equipment count.",
             fg="#DC2626"
+            return text
         )
-            return
+            
         
     if desk_width <= 0 or monitor_width <= 0:
         status_label.config(
             text="Measurements must be greater than zero.",
             fg="#DC2626"
         )
-        return
+        
 
         if desk_width > 200 or monitor_width > 100:
             status_label.config(
                 text="Please enter realistic measurements.",
                 fg="#DC2626"
+                return text
         )
-            return
+            
 
         if monitor_width >= desk_width:
             status_label.config(
                 text="Your monitor must be narrower than your desk.",
                 fg="#DC2626"
+            
         )
-            return
+            return status_label.config 
+            
 
         if equipment_count < 0:
             status_label.config(
                 text="Equipment count cannot be negative.",
                 fg="#DC2626"
+                return text
         )
             return
 
