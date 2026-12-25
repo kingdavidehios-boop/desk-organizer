@@ -5,7 +5,8 @@ from src.logic.recommendations import (
     calculate_remaining_space,
     evaluate_desk_space,
     generate_recommendations,
-    generate_activity_recommendations
+    generate_activity_recommendations,
+    generate_equipment_recommendations
 )
 
 
@@ -138,6 +139,41 @@ def create_main_window():
     equipment_count_entry = ttk.Entry(form_frame, width=35)
     equipment_count_entry.grid(row=7, column=0, sticky="w", pady=(0, 15))
 
+    # Equipment input
+    equipment_label = ttk.Label(
+        card,
+        text="Desk Equipment",
+        font=("Segoe UI", 10)
+    )
+    equipment_label.grid(row=4, column=0, sticky="w", pady=8)
+
+    equipment_entry = ttk.Entry(card, width=30)
+    equipment_entry.grid(row=4, column=1, sticky="w", pady=8)
+
+    equipment_listbox = tk.Listbox(
+        card,
+        height=4,
+        width=35,
+        font=("Segoe UI", 10)
+    )
+    equipment_listbox.grid(row=5, column=1, sticky="w", pady=5)
+
+    equipment_items = []
+
+    add_button = ttk.Button(
+    card,
+    text="Add Equipment",
+    command=add_equipment
+)
+    add_button.grid(row=4, column=2, padx=8)
+
+remove_button = ttk.Button(
+    card,
+    text="Remove Selected",
+    command=remove_equipment
+)
+remove_button.grid(row=5, column=2, padx=8)
+
     #Feedback Message
     status_label = tk.Label(
         main_card,
@@ -149,7 +185,7 @@ def create_main_window():
 
     status_label.pack(anchor="w", pady= 10)
 
-        # Recommendation results
+    # Recommendation results
     results_label = tk.Label(
         main_card,
         text="",
@@ -214,7 +250,7 @@ def create_main_window():
             )
             return
 
-                # Calculate available desk space
+        # Calculate available desk space
         remaining_space = calculate_remaining_space(
             desk_width,
             monitor_width
@@ -265,6 +301,30 @@ def create_main_window():
     )
 
     submit_button.pack(anchor="w", pady=15)
+
+    def add_equipment():
+        item = equipment_entry.get().strip()
+
+        if not item:
+            status_label.config(text="Please enter an equipment name.")
+            return
+
+        equipment_items.append(item)
+        equipment_listbox.insert(tk.END, item)
+
+        equipment_entry.delete(0, tk.END)
+
+
+    def remove_equipment():
+        selected_items = equipment_listbox.curselection()
+
+        if not selected_items:
+            status_label.config(text="Select an item to remove.")
+            return
+
+        for index in reversed(selected_items):
+            equipment_items.pop(index)
+            equipment_listbox.delete(index)
 
     #  Keep the application running
     root.mainloop()
