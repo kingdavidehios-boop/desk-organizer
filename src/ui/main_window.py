@@ -1,6 +1,12 @@
 
 import tkinter as tk
-import tkinter.ttk as ttk
+import tkinter.ttk as ttk 
+from src.logic.recommendations import (
+    calculate_remaining_space,
+    evaluate_desk_space,
+    generate_recommendations,
+    generate_activity_recommendations
+)
 
 
 def create_main_window():
@@ -143,6 +149,20 @@ def create_main_window():
 
     status_label.pack(anchor="w", pady= 10)
 
+        # Recommendation results
+    results_label = tk.Label(
+        main_card,
+        text="",
+        font=("Segoe UI", 10),
+        bg="white",
+        fg="#344054",
+        justify="left",
+        anchor="w",
+        wraplength=850
+    )
+
+    results_label.pack(fill="x", anchor="w", pady=10)
+
 # Validate workspace information
     def submit_workspace():
         try:
@@ -194,10 +214,39 @@ def create_main_window():
             )
             return
 
+                # Calculate available desk space
+        remaining_space = calculate_remaining_space(
+            desk_width,
+            monitor_width
+        )
+
+        # Generate recommendations
+        space_status = evaluate_desk_space(remaining_space)
+        space_recommendations = generate_recommendations(remaining_space)
+        activity_recommendations = generate_activity_recommendations(
+            activity.lower()
+        )
+
+        # Combine recommendations into one display
+        result_text = f"Remaining Desk Space: {remaining_space} inches\n\n"
+        result_text += f"{space_status}\n\n"
+        result_text += "Workspace Recommendations:\n"
+
+        for recommendation in space_recommendations:
+            result_text += f"• {recommendation}\n"
+
+        result_text += "\nActivity Recommendations:\n"
+
+        for recommendation in activity_recommendations:
+            result_text += f"• {recommendation}\n"
+
+        # Display results
         status_label.config(
-            text="Workspace information accepted! Ready for recommendations.",
+            text="Recommendations generated successfully!",
             fg="#16A34A"
         )
+
+        results_label.config(text=result_text)
 
     # Generate recommendations button
     submit_button = tk.Button(
