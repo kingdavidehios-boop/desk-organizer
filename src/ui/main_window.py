@@ -1,6 +1,7 @@
 
 import tkinter as tk
-import tkinter.ttk as ttk 
+import tkinter.ttk as ttk
+
 from src.logic.recommendations import (
     calculate_remaining_space,
     evaluate_desk_space,
@@ -17,7 +18,6 @@ def create_main_window():
     root.title("Desk Organizer")
     root.geometry("1000x700")
     root.minsize(800, 600)
-
     root.configure(bg="#F4F6FA")
 
     # Application heading
@@ -49,7 +49,6 @@ def create_main_window():
         padx=25,
         pady=25
     )
-
     main_card.pack(
         fill="both",
         expand=True,
@@ -126,55 +125,30 @@ def create_main_window():
     )
     activity_dropdown.grid(row=5, column=0, sticky="w", pady=(0, 15))
 
-    # Equipment count
+    # Equipment input
     equipment_label = tk.Label(
         form_frame,
-        text="Number of Equipment Items",
+        text="Desk Equipment",
         font=("Segoe UI", 10, "bold"),
         bg="white",
         fg="#344054"
     )
     equipment_label.grid(row=6, column=0, sticky="w", pady=8)
 
-    equipment_count_entry = ttk.Entry(form_frame, width=35)
-    equipment_count_entry.grid(row=7, column=0, sticky="w", pady=(0, 15))
-
-    # Equipment input
-    equipment_label = ttk.Label(
-        card,
-        text="Desk Equipment",
-        font=("Segoe UI", 10)
-    )
-    equipment_label.grid(row=4, column=0, sticky="w", pady=8)
-
-    equipment_entry = ttk.Entry(card, width=30)
-    equipment_entry.grid(row=4, column=1, sticky="w", pady=8)
+    equipment_entry = ttk.Entry(form_frame, width=35)
+    equipment_entry.grid(row=7, column=0, sticky="w", pady=(0, 10))
 
     equipment_listbox = tk.Listbox(
-        card,
+        form_frame,
         height=4,
         width=35,
         font=("Segoe UI", 10)
     )
-    equipment_listbox.grid(row=5, column=1, sticky="w", pady=5)
+    equipment_listbox.grid(row=8, column=0, sticky="w", pady=5)
 
     equipment_items = []
 
-    add_button = ttk.Button(
-    card,
-    text="Add Equipment",
-    command=add_equipment
-)
-    add_button.grid(row=4, column=2, padx=8)
-
-remove_button = ttk.Button(
-    card,
-    text="Remove Selected",
-    command=remove_equipment
-)
-remove_button.grid(row=5, column=2, padx=8)
-
-    #Feedback Message
+    # Feedback message
     status_label = tk.Label(
         main_card,
         text="Enter your workspace information to get started.",
@@ -182,8 +156,7 @@ remove_button.grid(row=5, column=2, padx=8)
         bg="white",
         fg="#667085"
     )
-
-    status_label.pack(anchor="w", pady= 10)
+    status_label.pack(anchor="w", pady=10)
 
     # Recommendation results
     results_label = tk.Label(
@@ -196,19 +169,72 @@ remove_button.grid(row=5, column=2, padx=8)
         anchor="w",
         wraplength=850
     )
-
     results_label.pack(fill="x", anchor="w", pady=10)
 
-# Validate workspace information
+    # Add equipment to the list
+    def add_equipment():
+        item = equipment_entry.get().strip()
+
+        if not item:
+            status_label.config(
+                text="Please enter an equipment name.",
+                fg="#DC2626"
+            )
+            return
+
+        equipment_items.append(item)
+        equipment_listbox.insert(tk.END, item)
+        equipment_entry.delete(0, tk.END)
+
+        status_label.config(
+            text=f"{item} added successfully.",
+            fg="#16A34A"
+        )
+
+    # Remove selected equipment from the list
+    def remove_equipment():
+        selected_items = equipment_listbox.curselection()
+
+        if not selected_items:
+            status_label.config(
+                text="Select an item to remove.",
+                fg="#DC2626"
+            )
+            return
+
+        for index in reversed(selected_items):
+            equipment_items.pop(index)
+            equipment_listbox.delete(index)
+
+        status_label.config(
+            text="Selected equipment removed.",
+            fg="#16A34A"
+        )
+
+    # Equipment buttons
+    add_button = ttk.Button(
+        form_frame,
+        text="Add Equipment",
+        command=add_equipment
+    )
+    add_button.grid(row=7, column=1, padx=10, sticky="w")
+
+    remove_button = ttk.Button(
+        form_frame,
+        text="Remove Selected",
+        command=remove_equipment
+    )
+    remove_button.grid(row=8, column=1, padx=10, sticky="w")
+
+    # Validate workspace information and generate recommendations
     def submit_workspace():
         try:
             desk_width = float(desk_width_entry.get())
             monitor_width = float(monitor_width_entry.get())
-            equipment_count = int(equipment_count_entry.get())
 
         except ValueError:
             status_label.config(
-                text="Please enter valid measurements and a whole equipment count.",
+                text="Please enter valid desk and monitor measurements.",
                 fg="#DC2626"
             )
             return
@@ -234,13 +260,6 @@ remove_button.grid(row=5, column=2, padx=8)
             )
             return
 
-        if equipment_count < 0:
-            status_label.config(
-                text="Equipment count cannot be negative.",
-                fg="#DC2626"
-            )
-            return
-
         activity = activity_var.get()
 
         if activity not in ["Gaming", "Studying", "Programming", "General"]:
@@ -258,13 +277,24 @@ remove_button.grid(row=5, column=2, padx=8)
 
         # Generate recommendations
         space_status = evaluate_desk_space(remaining_space)
-        space_recommendations = generate_recommendations(remaining_space)
+
+        space_recommendations = generate_recommendations(
+            remaining_space
+        )
+
         activity_recommendations = generate_activity_recommendations(
             activity.lower()
         )
 
+        equipment_recommendations = generate_equipment_recommendations(
+            equipment_items
+        )
+
         # Combine recommendations into one display
-        result_text = f"Remaining Desk Space: {remaining_space} inches\n\n"
+        result_text = (
+            f"Remaining Desk Space: {remaining_space} inches\n\n"
+        )
+
         result_text += f"{space_status}\n\n"
         result_text += "Workspace Recommendations:\n"
 
@@ -275,6 +305,14 @@ remove_button.grid(row=5, column=2, padx=8)
 
         for recommendation in activity_recommendations:
             result_text += f"• {recommendation}\n"
+
+        result_text += "\nEquipment Recommendations:\n"
+
+        if equipment_recommendations:
+            for recommendation in equipment_recommendations:
+                result_text += f"• {recommendation}\n"
+        else:
+            result_text += "No equipment-specific recommendations yet.\n"
 
         # Display results
         status_label.config(
@@ -299,32 +337,7 @@ remove_button.grid(row=5, column=2, padx=8)
         cursor="hand2",
         command=submit_workspace
     )
-
     submit_button.pack(anchor="w", pady=15)
 
-    def add_equipment():
-        item = equipment_entry.get().strip()
-
-        if not item:
-            status_label.config(text="Please enter an equipment name.")
-            return
-
-        equipment_items.append(item)
-        equipment_listbox.insert(tk.END, item)
-
-        equipment_entry.delete(0, tk.END)
-
-
-    def remove_equipment():
-        selected_items = equipment_listbox.curselection()
-
-        if not selected_items:
-            status_label.config(text="Select an item to remove.")
-            return
-
-        for index in reversed(selected_items):
-            equipment_items.pop(index)
-            equipment_listbox.delete(index)
-
-    #  Keep the application running
+    # Keep the application running
     root.mainloop()
