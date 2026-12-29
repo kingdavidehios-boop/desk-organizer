@@ -371,7 +371,7 @@ def create_main_window():
                 fg="#DC2626"
             )
 
-            results_label.config(text=result_text)
+        results_label.config(text=result_text)
 
     # Generate recommendations button
     submit_button = tk.Button(
