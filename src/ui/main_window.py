@@ -1,6 +1,7 @@
 
 import tkinter as tk
 import tkinter.ttk as ttk
+from src.data.storage import save_preferences, load_preferences
 
 from src.logic.recommendations import (
     calculate_remaining_space,
@@ -226,6 +227,34 @@ def create_main_window():
     )
     remove_button.grid(row=8, column=1, padx=10, sticky="w")
 
+    # Load previously saved workspace preferences
+    def load_saved_workspace():
+        preferences = load_preferences()
+
+        if not preferences:
+            return
+
+
+        desk_width = preferences.get("desk_width", "")
+        monitor_width = preferences.get("monitor_width", "")
+        activity = preferences.get("activity", "")
+        saved_equipment = preferences.get("equipment", [])
+
+        desk_width_entry.insert(0, str(desk_width))
+        monitor_width_entry.insert(0, str(monitor_width))
+
+        if activity in ["Gaming", "Studying", "Programming", "General"]:
+            activity_var.set(activity)
+
+        if isinstance(saved_equipment, list):
+            for item in saved_equipment:
+                equipment_items.append(item)
+                equipment_listbox.insert(tk.END, item)
+
+        status_label.config(
+            text="Your previously saved workspace has been loaded.",
+            fg="16A34A"
+        )
     # Validate workspace information and generate recommendations
     def submit_workspace():
         try:
@@ -268,6 +297,22 @@ def create_main_window():
                 fg="#DC2626"
             )
             return
+
+        # Save the current workspace preferences
+        preferences = {
+            "desk_width": desk_width,
+            "monitor_width": monitor_width,
+            "activity": activity,
+            "equipment": equipment_items
+        }
+
+        try:
+            save_preferences(preferences)
+            preferences_saved = True
+
+
+        except OSError:
+            preferences_saved = False
 
         # Calculate available desk space
         remaining_space = calculate_remaining_space(
@@ -315,12 +360,18 @@ def create_main_window():
             result_text += "No equipment-specific recommendations yet.\n"
 
         # Display results
-        status_label.config(
-            text="Recommendations generated successfully!",
-            fg="#16A34A"
-        )
+        if preferences_saved:
+            status_label.config(
+                text = "Recommedations generated and preferences saved",
+                fg="#16A34A"
+            )
+        else:
+            status_label.config(
+                text="Recommendations generated, but preferences could not be saved.",
+                fg="#DC2626"
+            )
 
-        results_label.config(text=result_text)
+            results_label.config(text=result_text)
 
     # Generate recommendations button
     submit_button = tk.Button(
@@ -338,6 +389,8 @@ def create_main_window():
         command=submit_workspace
     )
     submit_button.pack(anchor="w", pady=15)
+
+    load_saved_workspace()
 
     # Keep the application running
     root.mainloop()
